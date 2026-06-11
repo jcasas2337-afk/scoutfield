@@ -123,8 +123,8 @@ function Step3({ club, update }) {
         </div>
       </div>
       <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-sm text-gray-500">
-        <strong className="text-gray-700 block mb-1">Plan gratuito · 3 contactos/mes</strong>
-        Puedes ver perfiles ilimitados y publicar 1 convocatoria activa. Para contactos ilimitados, actualiza a $29/mes cuando estés listo.
+        <strong className="text-gray-700 block mb-1">Gratis durante el lanzamiento</strong>
+        Perfiles, contactos y convocatorias ilimitados. Sin tarjeta de crédito.
       </div>
     </div>
   )
@@ -143,7 +143,7 @@ function SuccessScreen({ club, setPage }) {
         <p className="text-gray-500 text-sm mb-2">
           <strong className="text-gray-800">{club.clubName}</strong> ya está en ScoutField.
         </p>
-        <p className="text-gray-400 text-sm mb-8">Tienes 3 contactos gratuitos este mes para empezar a explorar talento.</p>
+        <p className="text-gray-400 text-sm mb-8">Tienes contactos ilimitados durante el lanzamiento para empezar a explorar talento.</p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button onClick={() => setPage('search')}
             className="bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-2.5 rounded transition-colors text-sm">

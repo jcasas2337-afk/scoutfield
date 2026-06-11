@@ -1,7 +1,5 @@
 import { useState } from 'react'
 
-const FREE_PLAYER_LIMIT = 3
-
 const roster = [
   { id: 1, name: 'Carlos Mendoza',  position: 'Portero',       city: 'Bogotá',          age: 21, available: true,  status: 'Activo',     views: 348 },
   { id: 2, name: 'Sebastián López', position: 'Delantero',     city: 'Bogotá',          age: 25, available: true,  status: 'Activo',     views: 214 },
@@ -28,7 +26,6 @@ export default function RepresentanteDashboard({ setPage }) {
 
   const available = roster.filter((p) => p.available).length
   const totalViews = roster.reduce((s, p) => s + p.views, 0)
-  const atLimit = roster.length >= FREE_PLAYER_LIMIT
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -53,14 +50,7 @@ export default function RepresentanteDashboard({ setPage }) {
               >
                 Ver catálogo
               </button>
-              <button
-                className={`text-sm font-semibold px-3 py-1.5 rounded transition-colors ${
-                  atLimit
-                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                    : 'bg-primary-600 hover:bg-primary-700 text-white'
-                }`}
-                disabled={atLimit}
-              >
+              <button className="text-sm font-semibold px-3 py-1.5 rounded transition-colors bg-primary-600 hover:bg-primary-700 text-white">
                 + Agregar jugador
               </button>
             </div>
@@ -70,22 +60,13 @@ export default function RepresentanteDashboard({ setPage }) {
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
-        {/* Free tier banner */}
-        {atLimit && (
-          <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <p className="text-sm font-semibold text-amber-800">
-                {roster.length} / {FREE_PLAYER_LIMIT} jugadores — Plan gratuito
-              </p>
-              <p className="text-xs text-amber-600 mt-0.5">
-                Alcanzaste el límite. Actualiza para gestionar un roster ilimitado y ver analíticas de tu catálogo.
-              </p>
-            </div>
-            <button className="flex-shrink-0 text-xs font-semibold text-primary-600 border border-primary-300 bg-white hover:bg-primary-50 px-3 py-1.5 rounded transition-colors">
-              Actualizar plan — $19/mes
-            </button>
-          </div>
-        )}
+        {/* Launch banner */}
+        <div className="bg-green-50 border border-green-200 rounded-lg px-4 py-3 flex items-center gap-3">
+          <span className="w-2 h-2 rounded-full bg-green-500 inline-block flex-shrink-0" />
+          <p className="text-sm text-green-800">
+            <span className="font-semibold">Roster ilimitado</span> durante el lanzamiento. Sin tarjeta de crédito.
+          </p>
+        </div>
 
         {/* Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -149,7 +130,7 @@ export default function RepresentanteDashboard({ setPage }) {
             <div>
               <h2 className="font-semibold text-gray-900">
                 Mi roster
-                <span className="ml-2 text-xs font-normal text-gray-400">{roster.length} / {FREE_PLAYER_LIMIT} jugadores (plan gratuito)</span>
+                <span className="ml-2 text-xs font-normal text-gray-400">{roster.length} jugadores</span>
               </h2>
             </div>
             <div className="flex items-center gap-1 bg-white border border-gray-200 rounded p-0.5">
@@ -195,16 +176,13 @@ export default function RepresentanteDashboard({ setPage }) {
                 </div>
               ))}
 
-              {/* Locked slot */}
-              <div className="bg-gray-50 border border-dashed border-gray-200 rounded-lg p-4 flex flex-col items-center justify-center text-center min-h-[140px]">
-                <svg className="w-5 h-5 text-gray-300 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              {/* Add player slot */}
+              <button className="bg-gray-50 border border-dashed border-gray-200 rounded-lg p-4 flex flex-col items-center justify-center text-center min-h-[140px] hover:bg-gray-100 hover:border-gray-300 transition-colors">
+                <svg className="w-5 h-5 text-gray-400 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v16m8-8H4" />
                 </svg>
-                <p className="text-xs text-gray-400 mb-2">Límite del plan gratuito</p>
-                <button className="text-xs font-semibold text-primary-600 underline">
-                  Actualizar para agregar más
-                </button>
-              </div>
+                <p className="text-xs font-semibold text-gray-500">Agregar jugador</p>
+              </button>
             </div>
           ) : (
             <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">

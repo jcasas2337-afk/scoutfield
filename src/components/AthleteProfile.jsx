@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ChatModal from './ChatModal.jsx'
 
 const experiences = [
   {
@@ -25,13 +26,16 @@ const experiences = [
 ]
 
 export default function AthleteProfile({ setPage }) {
-  const [available, setAvailable] = useState(true)
-  const [msgSent, setMsgSent] = useState(false)
+  const [lookingForClub, setLookingForClub] = useState(true)
   const [linkCopied, setLinkCopied] = useState(false)
+  const [connectStatus, setConnectStatus] = useState('none') // 'none' | 'sent' | 'connected'
+  const [msgPolicy, setMsgPolicy] = useState('open') // 'open' | 'approval'
+  const [chatOpen, setChatOpen] = useState(false)
 
-  const handleMsg = () => {
-    setMsgSent(true)
-    setTimeout(() => setMsgSent(false), 3000)
+  const handleConnect = () => {
+    if (connectStatus !== 'none') return
+    setConnectStatus('sent')
+    setTimeout(() => setConnectStatus('connected'), 1500)
   }
 
   const handleCopy = () => {
@@ -57,16 +61,16 @@ export default function AthleteProfile({ setPage }) {
                 CM
               </div>
               <div className="pb-1">
-                {/* Availability */}
-                {available ? (
+                {/* Looking for club status */}
+                {lookingForClub ? (
                   <span className="inline-flex items-center gap-1.5 bg-green-50 text-green-700 border border-green-200 text-xs font-semibold px-2.5 py-1 rounded-full mb-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-green-500 inline-block" />
-                    Disponible
+                    Buscando club
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 bg-gray-100 text-gray-500 border border-gray-200 text-xs font-medium px-2.5 py-1 rounded-full mb-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-gray-400 inline-block" />
-                    No disponible
+                    No busca club actualmente
                   </span>
                 )}
                 <h1 className="text-lg font-bold text-gray-900">Carlos Mendoza</h1>
@@ -78,20 +82,29 @@ export default function AthleteProfile({ setPage }) {
             {/* Actions */}
             <div className="flex items-center gap-2 sm:pt-8 flex-wrap">
               <button
-                onClick={() => setAvailable(!available)}
+                onClick={() => setLookingForClub(!lookingForClub)}
                 className="text-xs font-medium border border-gray-300 text-gray-600 px-3 py-1.5 rounded hover:bg-gray-50 transition-colors"
               >
-                {available ? 'Marcar no disponible' : 'Marcar disponible'}
+                {lookingForClub ? 'Ya no busco club' : 'Estoy buscando club'}
               </button>
               <button
-                onClick={handleMsg}
-                className={`text-sm font-semibold px-4 py-1.5 rounded transition-colors ${
-                  msgSent
-                    ? 'bg-gray-100 text-gray-600 border border-gray-200'
-                    : 'bg-primary-600 hover:bg-primary-700 text-white'
+                onClick={handleConnect}
+                disabled={connectStatus !== 'none'}
+                className={`text-sm font-semibold px-4 py-1.5 rounded border transition-colors ${
+                  connectStatus === 'none'
+                    ? 'border-primary-600 text-primary-600 hover:bg-primary-50'
+                    : 'border-gray-200 text-gray-400 bg-gray-50'
                 }`}
               >
-                {msgSent ? 'Mensaje enviado' : 'Contactar'}
+                {connectStatus === 'none' && 'Conectar'}
+                {connectStatus === 'sent' && 'Solicitud enviada'}
+                {connectStatus === 'connected' && 'Conectado ✓'}
+              </button>
+              <button
+                onClick={() => setChatOpen(true)}
+                className="text-sm font-semibold px-4 py-1.5 rounded bg-primary-600 hover:bg-primary-700 text-white transition-colors"
+              >
+                Contactar
               </button>
             </div>
           </div>
@@ -103,6 +116,24 @@ export default function AthleteProfile({ setPage }) {
             ))}
           </div>
         </div>
+
+        {/* Buscando club banner */}
+        {lookingForClub && (
+          <div className="bg-green-50 border border-green-200 rounded-lg p-5">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="w-2 h-2 rounded-full bg-green-500 inline-block" />
+              <h2 className="font-semibold text-green-800 text-sm">Buscando club para fichaje · Junio/Julio 2026</h2>
+            </div>
+            <p className="text-green-900 text-sm leading-relaxed mb-3">
+              Estoy buscando equipo regional, Federal A o liga del ascenso, dentro o fuera de Colombia. Cuento con disponibilidad para viajar y reubicarme.
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {['Regional', 'Federal A', 'Ascenso', 'Disponible para viajar'].map((t) => (
+                <span key={t} className="text-xs font-medium text-green-700 bg-white border border-green-200 px-2.5 py-1 rounded-full">{t}</span>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
           {/* Main column */}
@@ -276,9 +307,42 @@ export default function AthleteProfile({ setPage }) {
                 {linkCopied ? 'Copiado' : 'Copiar enlace'}
               </button>
             </div>
+
+            {/* Configuración de mensajes */}
+            <div className="bg-white border border-gray-200 rounded-lg p-5">
+              <h2 className="font-semibold text-gray-900 mb-3">Configuración de mensajes</h2>
+              <div className="space-y-2.5">
+                {[
+                  { value: 'open', label: 'Cualquiera puede escribirme', desc: 'Clubs y representantes te contactan directamente.' },
+                  { value: 'approval', label: 'Aprobar solicitudes antes de recibir mensajes', desc: 'Debes aceptar una conexión antes de que puedan escribirte.' },
+                ].map(({ value, label, desc }) => (
+                  <label key={value} className="flex items-start gap-2.5 cursor-pointer select-none">
+                    <div className={`w-4 h-4 mt-0.5 rounded-full border flex items-center justify-center flex-shrink-0 transition-colors ${
+                      msgPolicy === value ? 'border-primary-600' : 'border-gray-300'
+                    }`}>
+                      {msgPolicy === value && <div className="w-2 h-2 rounded-full bg-primary-600" />}
+                    </div>
+                    <div onClick={() => setMsgPolicy(value)}>
+                      <p className="text-sm text-gray-800 font-medium">{label}</p>
+                      <p className="text-xs text-gray-400 mt-0.5">{desc}</p>
+                    </div>
+                  </label>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
+
+      {chatOpen && (
+        <ChatModal
+          athlete={{ name: 'Carlos Mendoza', initials: 'CM', subtitle: 'Portero · Bogotá, Colombia' }}
+          locked={msgPolicy === 'approval' && connectStatus !== 'connected'}
+          connectStatus={connectStatus}
+          onConnect={handleConnect}
+          onClose={() => setChatOpen(false)}
+        />
+      )}
     </div>
   )
 }

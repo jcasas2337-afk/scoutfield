@@ -41,18 +41,17 @@ const plans = [
     name: 'Representante',
     tagline: 'Para agentes y representantes de jugadores',
     price: 'Gratis',
-    priceNote: 'hasta 3 jugadores',
-    upsell: '$19 USD/mes para roster ilimitado',
+    priceNote: 'roster ilimitado durante el lanzamiento',
+    upsell: 'Desde $8 USD/mes próximamente',
     highlight: true,
     cta: 'Empezar gratis',
     ctaStyle: 'bg-primary-600 hover:bg-primary-700 text-white',
     free: [
-      'Gestión de hasta 3 jugadores',
+      'Roster ilimitado de jugadores',
       'Catálogo compartible básico',
-      'Recibir mensajes de clubs',
+      'Recibir mensajes y conexiones de clubs',
     ],
     locked: [
-      'Roster ilimitado',
       'Analíticas de visitas al catálogo',
       'Enlace de catálogo personalizado',
       'Soporte prioritario',
@@ -62,22 +61,21 @@ const plans = [
     name: 'Club',
     tagline: 'Para directores técnicos y captadores',
     price: 'Gratis',
-    priceNote: '3 contactos por mes',
-    upsell: '$29 USD/mes para contactos ilimitados',
+    priceNote: 'contactos ilimitados durante el lanzamiento',
+    upsell: 'Desde $14 USD/mes próximamente',
     highlight: false,
     cta: 'Empezar gratis',
     ctaStyle: 'border border-gray-300 text-gray-700 hover:bg-gray-50',
     free: [
       'Búsqueda ilimitada de atletas',
       'Filtros por posición, ciudad y nivel',
-      '3 contactos por mes',
-      'Publicar 1 convocatoria activa',
+      'Contactos y conexiones ilimitados',
+      'Publicar convocatorias',
     ],
     locked: [
-      'Contactos ilimitados',
-      'Convocatorias ilimitadas',
       'Listas de candidatos guardadas',
       'Acceso a historial de perfiles',
+      'Soporte prioritario',
     ],
   },
 ]
@@ -125,8 +123,8 @@ export default function LandingPage({ setPage }) {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl">
               {[
                 { label: 'Soy atleta',        sub: 'Siempre gratis',           page: 'onboarding-athlete',        primary: false },
-                { label: 'Soy representante', sub: 'Gratis hasta 3 jugadores', page: 'onboarding-representante',  primary: true  },
-                { label: 'Soy un club',       sub: 'Gratis · 3 contactos/mes', page: 'onboarding-club',           primary: false },
+                { label: 'Soy representante', sub: 'Gratis · roster ilimitado', page: 'onboarding-representante',  primary: true  },
+                { label: 'Soy un club',       sub: 'Gratis · contactos ilimitados', page: 'onboarding-club',           primary: false },
               ].map(({ label, sub, page: p, primary }) => (
                 <button
                   key={p}

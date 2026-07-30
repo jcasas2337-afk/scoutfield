@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import ChatModal from './ChatModal.jsx'
+import CitySearchSelect from './CitySearchSelect.jsx'
 
 const allAthletes = [
   { id: 1,  name: 'Carlos Mendoza',   position: 'Portero',        city: 'Bogotá',           country: '🇨🇴', age: 21, level: 'Semiprofesional', available: true,  lookingForClub: true,  msgPolicy: 'open'     },
@@ -164,7 +165,6 @@ export default function ClubSearch({ setPage }) {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
               {[
                 { label: 'Posición', value: position, onChange: setPosition, opts: positions },
-                { label: 'Ciudad',   value: city,     onChange: setCity,     opts: cities },
                 { label: 'Nivel',    value: level,    onChange: setLevel,    opts: levels },
               ].map(({ label, value, onChange, opts }) => (
                 <div key={label}>
@@ -178,6 +178,18 @@ export default function ClubSearch({ setPage }) {
                   </select>
                 </div>
               ))}
+              <div>
+                <label className="text-xs font-medium text-gray-400 uppercase tracking-wide block mb-1">Ciudad</label>
+                <CitySearchSelect
+                  cities={cities.slice(1)}
+                  value={city}
+                  onChange={setCity}
+                  allValue="Todas las ciudades"
+                  allLabel="Todas las ciudades"
+                  placeholder="Buscar ciudad..."
+                  className="w-full bg-white border border-gray-200 rounded px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-primary-400"
+                />
+              </div>
             </div>
 
             <div className="flex items-center gap-4 pb-px">

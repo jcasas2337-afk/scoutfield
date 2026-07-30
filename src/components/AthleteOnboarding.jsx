@@ -1,4 +1,6 @@
 import { useState, useRef } from 'react'
+import { usePublications } from '../store.jsx'
+import SharePostModal from './SharePostModal.jsx'
 
 const TOTAL_STEPS = 5
 
@@ -34,6 +36,19 @@ const defaultProfile = {
   relocate: true,
   videoLinks: [{ title: '', url: '' }],
   photos: [],
+  sharePost: true, postText: '',
+}
+
+const flagOf = (code) => countries.find(c => c.value === code)?.label.split(' ')[0] || ''
+
+function buildAthleteSummary(p) {
+  const line1 = [p.position || 'Jugador', p.age ? `${p.age} años` : null, [p.city, flagOf(p.country)].filter(Boolean).join(' ')]
+    .filter(Boolean).join(' · ')
+  const parts = [line1]
+  if (p.level) parts.push(`Nivel ${p.level.toLowerCase()}.`)
+  if (p.availableNow) parts.push('¡Estoy buscando club! Disponible ahora. ⚽')
+  else if (p.availableDate) parts.push(`Buscando club · disponible desde ${p.availableDate}.`)
+  return parts.join(' ')
 }
 
 const inputCls = 'w-full border border-gray-200 rounded px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-primary-400 focus:border-primary-400 bg-white'
@@ -359,7 +374,7 @@ function Step5({ profile, update }) {
       <div>
         <h2 className="text-lg font-bold text-gray-900 mb-1">Fotos y video</h2>
         <p className="text-sm text-gray-400">
-          Agrega fotos tuyas jugando — o un link de YouTube / Vimeo si tienes video. Ambos son opcionales, pero aumentan mucho tus chances de ser contactado.
+          Agrega fotos tuyas jugando, o un link de YouTube / Vimeo si tienes video. Ambos son opcionales, pero aumentan mucho tus chances de ser contactado.
         </p>
       </div>
 
@@ -471,7 +486,7 @@ function Step5({ profile, update }) {
                 )}
                 <h3 className="font-bold text-gray-900">{profile.name}</h3>
                 <p className="text-gray-500 text-sm">
-                  {profile.position || 'Sin posición'} · {profile.age || '—'} años · {countryFlag} {profile.city || '—'}
+                  {profile.position || 'Sin posición'} · {profile.age || 'Sin edad'} años · {countryFlag} {profile.city || 'Sin ciudad'}
                 </p>
                 <p className="text-gray-400 text-xs mt-0.5">
                   {profile.currentClub || 'Sin club'} · {profile.level || 'Sin nivel'}
@@ -562,11 +577,31 @@ function SuccessScreen({ profile, setPage }) {
 
 // ── Main shell ────────────────────────────────────────────────────────────────
 export default function AthleteOnboarding({ setPage }) {
+  const { addPost } = usePublications()
   const [step, setStep] = useState(1)
   const [done, setDone] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
   const [profile, setProfile] = useState(defaultProfile)
 
   const update = (key, val) => setProfile(p => ({ ...p, [key]: typeof val === 'function' ? val(p[key]) : val }))
+
+  const finalize = (postText) => {
+    if (postText) {
+      addPost({
+        kind: 'athlete',
+        name: profile.name,
+        role: [profile.position, profile.city].filter(Boolean).join(' · '),
+        time: 'Ahora',
+        content: postText,
+        type: 'user-post',
+        images: profile.photos.slice(0, 4).map(p => p.url),
+        likes: 0,
+        comments: 0,
+      })
+    }
+    setShareOpen(false)
+    setDone(true)
+  }
 
   const canNext = () => {
     if (step === 1) return profile.name.trim() && profile.age && profile.city
@@ -656,7 +691,7 @@ export default function AthleteOnboarding({ setPage }) {
               </button>
             ) : (
               <button
-                onClick={() => setDone(true)}
+                onClick={() => setShareOpen(true)}
                 className="bg-primary-600 hover:bg-primary-700 text-white px-6 py-2.5 rounded text-sm font-semibold transition-colors"
               >
                 Publicar perfil
@@ -665,6 +700,17 @@ export default function AthleteOnboarding({ setPage }) {
           </div>
         </div>
       </div>
+
+      {shareOpen && (
+        <SharePostModal
+          question="¿Compartir tu perfil como publicación?"
+          description="Aparecerá en el feed para dar más alcance a tu perfil."
+          title="Crear publicación"
+          defaultText={buildAthleteSummary(profile)}
+          onSkip={() => finalize(null)}
+          onPublish={(text) => finalize(text)}
+        />
+      )}
     </div>
   )
 }

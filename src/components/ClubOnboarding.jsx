@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { setEntityType, setClubProfile } from '../settings.js'
+import { usePublications } from '../store.jsx'
+import SharePostModal from './SharePostModal.jsx'
 
 const TOTAL_STEPS = 3
 
@@ -25,23 +28,47 @@ const Radio = ({ name, value, checked, onChange, label }) => (
   </label>
 )
 
+const entityTypes = ['Club profesional', 'Academia / club formativo', 'Entrenador / cuerpo técnico']
+
 const defaultClub = {
+  entityType: 'Club profesional',
   clubName: '', city: '', country: '🇨🇴 Colombia', league: '', division: '', founded: '',
   contactName: '', contactRole: '', email: '',
   positionsNeeded: '', levelSeeking: '', availabilityPreference: 'Inmediata',
+  sharePost: true, postText: '',
+}
+
+function buildClubSummary(c) {
+  const isCoach = c.entityType === 'Entrenador / cuerpo técnico'
+  const isAcademia = c.entityType === 'Academia / club formativo'
+  if (isCoach) {
+    const who = [c.contactName || 'Entrenador', c.contactRole].filter(Boolean).join(' · ')
+    return `${who}${c.clubName ? ` en ${c.clubName}` : ''}${c.city ? ` · ${c.city}` : ''}. En ScoutField para encontrar jugadores. ⚽`
+  }
+  const line = [c.clubName || 'Nuestro club', c.league, c.city].filter(Boolean).join(' · ')
+  return `${line} ya está en ScoutField. ${isAcademia ? 'Academia formativa' : 'Club'} abierto a nuevo talento.`
 }
 
 function Step1({ club, update }) {
+  const isCoach = club.entityType === 'Entrenador / cuerpo técnico'
   return (
     <div className="space-y-5">
       <div>
         <h2 className="text-lg font-bold text-gray-900 mb-1">Información del club</h2>
         <p className="text-sm text-gray-400">Completa los datos de tu organización.</p>
       </div>
+      <Field label="Tipo de cuenta" required>
+        <div className="flex gap-2 flex-wrap">
+          {entityTypes.map(t => (
+            <Radio key={t} name="entityType" value={t}
+              checked={club.entityType === t} onChange={v => update('entityType', v)} label={t} />
+          ))}
+        </div>
+      </Field>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="sm:col-span-2">
-          <Field label="Nombre del club" required>
-            <input className={inputCls} placeholder="Ej. Club Atlético Peñarol" value={club.clubName}
+          <Field label={isCoach ? 'Nombre del club o equipo' : 'Nombre del club'} required>
+            <input className={inputCls} placeholder={isCoach ? 'Ej. Selección Sub-17 Bogotá' : 'Ej. Club Atlético Peñarol'} value={club.clubName}
               onChange={e => update('clubName', e.target.value)} />
           </Field>
         </div>
@@ -145,13 +172,13 @@ function SuccessScreen({ club, setPage }) {
         </p>
         <p className="text-gray-400 text-sm mb-8">Tienes contactos ilimitados durante el lanzamiento para empezar a explorar talento.</p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <button onClick={() => setPage('search')}
+          <button onClick={() => setPage('club-profile')}
             className="bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-2.5 rounded transition-colors text-sm">
-            Buscar atletas
+            Ver perfil del club
           </button>
-          <button onClick={() => setPage('landing')}
+          <button onClick={() => setPage('search')}
             className="border border-gray-300 text-gray-600 hover:bg-gray-50 font-medium px-6 py-2.5 rounded transition-colors text-sm">
-            Volver al inicio
+            Buscar atletas
           </button>
         </div>
       </div>
@@ -160,10 +187,33 @@ function SuccessScreen({ club, setPage }) {
 }
 
 export default function ClubOnboarding({ setPage }) {
+  const { addPost } = usePublications()
   const [step, setStep] = useState(1)
   const [done, setDone] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
   const [club, setClub] = useState(defaultClub)
   const update = (key, val) => setClub(c => ({ ...c, [key]: val }))
+
+  const finalize = (postText) => {
+    setEntityType(club.entityType)
+    setClubProfile(club)
+    if (postText) {
+      const isCoach = club.entityType === 'Entrenador / cuerpo técnico'
+      addPost({
+        kind: 'club',
+        name: isCoach ? (club.contactName || club.clubName) : club.clubName,
+        role: [isCoach ? club.contactRole : club.league, club.city].filter(Boolean).join(' · '),
+        time: 'Ahora',
+        content: postText,
+        type: 'user-post',
+        images: [],
+        likes: 0,
+        comments: 0,
+      })
+    }
+    setShareOpen(false)
+    setDone(true)
+  }
 
   const canNext = () => {
     if (step === 1) return club.clubName.trim() && club.city
@@ -223,7 +273,7 @@ export default function ClubOnboarding({ setPage }) {
                 Siguiente →
               </button>
             ) : (
-              <button onClick={() => setDone(true)} disabled={!canNext()}
+              <button onClick={() => setShareOpen(true)} disabled={!canNext()}
                 className={`px-6 py-2.5 rounded text-sm font-semibold transition-colors ${
                   canNext() ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'bg-gray-100 text-gray-300 cursor-not-allowed'
                 }`}>
@@ -233,6 +283,17 @@ export default function ClubOnboarding({ setPage }) {
           </div>
         </div>
       </div>
+
+      {shareOpen && (
+        <SharePostModal
+          question="¿Compartir el perfil como publicación?"
+          description="Aparecerá en el feed para dar a conocer tu presencia en ScoutField."
+          title="Crear publicación"
+          defaultText={buildClubSummary(club)}
+          onSkip={() => finalize(null)}
+          onPublish={(text) => finalize(text)}
+        />
+      )}
     </div>
   )
 }

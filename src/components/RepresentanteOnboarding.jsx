@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { usePublications } from '../store.jsx'
+import SharePostModal from './SharePostModal.jsx'
 
 const TOTAL_STEPS = 3
 
@@ -15,6 +17,14 @@ const defaultRep = {
   name: '', city: '', country: '🇨🇴 Colombia', agency: '', email: '', phone: '',
   bio: '',
   players: [{ name: '', position: '', city: '' }],
+  sharePost: true, postText: '',
+}
+
+function buildRepSummary(r) {
+  const count = r.players.filter(p => p.name).length
+  const posList = [...new Set(r.players.filter(p => p.name && p.position).map(p => p.position))].slice(0, 3).join(', ')
+  const who = [r.name || 'Representante', r.agency].filter(Boolean).join(' · ')
+  return `${who} se unió a ScoutField con ${count} jugador${count !== 1 ? 'es' : ''} disponible${count !== 1 ? 's' : ''}${posList ? ` (${posList})` : ''}${r.city ? ` · ${r.city}` : ''}.`
 }
 
 const positions = [
@@ -118,7 +128,7 @@ function Step2({ rep, update }) {
   )
 }
 
-function Step3({ rep }) {
+function Step3({ rep, update }) {
   return (
     <div className="space-y-5">
       <div>
@@ -185,10 +195,30 @@ function SuccessScreen({ rep, setPage }) {
 }
 
 export default function RepresentanteOnboarding({ setPage }) {
+  const { addPost } = usePublications()
   const [step, setStep] = useState(1)
   const [done, setDone] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
   const [rep, setRep] = useState(defaultRep)
   const update = (key, val) => setRep(r => ({ ...r, [key]: val }))
+
+  const finalize = (postText) => {
+    if (postText) {
+      addPost({
+        kind: 'rep',
+        name: rep.name,
+        role: [rep.agency || 'Representante', rep.city].filter(Boolean).join(' · '),
+        time: 'Ahora',
+        content: postText,
+        type: 'user-post',
+        images: [],
+        likes: 0,
+        comments: 0,
+      })
+    }
+    setShareOpen(false)
+    setDone(true)
+  }
 
   const canNext = () => {
     if (step === 1) return rep.name.trim() && rep.city && rep.email.trim()
@@ -232,7 +262,7 @@ export default function RepresentanteOnboarding({ setPage }) {
         <div className="bg-white border border-gray-200 rounded-lg p-6 sm:p-8">
           {step === 1 && <Step1 rep={rep} update={update} />}
           {step === 2 && <Step2 rep={rep} update={update} />}
-          {step === 3 && <Step3 rep={rep} />}
+          {step === 3 && <Step3 rep={rep} update={update} />}
 
           <div className="flex items-center justify-between mt-8 pt-6 border-t border-gray-100">
             <button onClick={() => step > 1 ? setStep(s => s - 1) : setPage('landing')}
@@ -247,7 +277,7 @@ export default function RepresentanteOnboarding({ setPage }) {
                 Siguiente →
               </button>
             ) : (
-              <button onClick={() => setDone(true)}
+              <button onClick={() => setShareOpen(true)}
                 className="bg-primary-600 hover:bg-primary-700 text-white px-6 py-2.5 rounded text-sm font-semibold transition-colors">
                 Activar catálogo
               </button>
@@ -255,6 +285,17 @@ export default function RepresentanteOnboarding({ setPage }) {
           </div>
         </div>
       </div>
+
+      {shareOpen && (
+        <SharePostModal
+          question="¿Compartir tu cartera como publicación?"
+          description="Aparecerá en el feed para que los clubs vean tu cartera."
+          title="Crear publicación"
+          defaultText={buildRepSummary(rep)}
+          onSkip={() => finalize(null)}
+          onPublish={(text) => finalize(text)}
+        />
+      )}
     </div>
   )
 }

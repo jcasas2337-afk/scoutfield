@@ -45,10 +45,10 @@ export default function RepresentanteDashboard({ setPage }) {
             </div>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => setPage('athlete')}
+                onClick={() => setPage('scout-profile')}
                 className="text-sm font-medium border border-gray-300 text-gray-600 px-3 py-1.5 rounded hover:bg-gray-50 transition-colors"
               >
-                Ver catálogo
+                Ver mi perfil público
               </button>
               <button className="text-sm font-semibold px-3 py-1.5 rounded transition-colors bg-primary-600 hover:bg-primary-700 text-white">
                 + Agregar jugador
